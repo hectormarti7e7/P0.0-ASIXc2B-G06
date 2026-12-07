@@ -5,7 +5,7 @@
 | **Projecte** | P0.0 · Desplegament d'infraestructura |
 | **Mòdul** | 0379 · Projecte intermodular (ASIX) |
 | **Equip** | G06 (ASIXc2B) · identificador N06 |
-| **Autors** | Hèctor Martí, Josep Pérez |
+| **Autors** | Hèctor Martí |
 | **Versió** | 1.0 · 23/11/2026 · Sprint 2 |
 
 ## Índex
