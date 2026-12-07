@@ -6,7 +6,7 @@
 | **Mòdul** | 0379 · Projecte intermodular (ASIX) |
 | **Equip** | G06 (ASIXc2B) · identificador N06 |
 | **Autor** | Josep Pérez |
-| **Versió** | 1.5 · 25/11/2026 · Sprint 2 |
+| **Versió** | 1.6 · 08/12/2026 · Sprint 2 |
 
 ## Índex
 1. [Objectiu i abast](#1-objectiu-i-abast)
@@ -109,7 +109,7 @@ La probabilitat i l'impacte són valoracions qualitatives de l'equip (Baixa, Mit
 | T17 | El rang de les xarxes Docker xoca amb xarxes existents al servidor (ja va passar amb 172.20.0.0/16) | Mitjana | Mitjà | S'ha fixat 10.213.0.0/16; si torna a passar, es canvien les tres subxarxes del compose ([manual](02-desplegament-client.md), apartat 13) | Resolt |
 | T18 | El client Windows no es pot executar com a contenidor Linux | Alta | Mitjà | És una màquina virtual al laboratori d'Isard, connectada a la intranet per `itb 6` | Assumit |
 | T19 | Els clients no veuen els contenidors: un pont i `ipvlan` ja han fallat (filtre de MAC d'Isard i trànsit que no passa pel router) | Mitjana | Alt | Els clients arriben per enrutament a través de l'equip dels serveis, amb la intranet com a pont normal | Verificat (20/11/2026); vegeu doc [04](04-clients-isard.md) |
-| T20 | Pèrdua de configuració o de dades del servidor | Baixa | Alt | Tota la configuració és a GitHub i les dades de MySQL van a un volum Docker; la infraestructura es recrea amb `docker compose up -d --build` | Definit; la restauració de la BBDD no s'ha provat ([pla de proves](15-criteris-rendiment-disponibilitat.md#7-pla-de-proves), C4) |
+| T20 | Pèrdua de configuració o de dades del servidor | Baixa | Alt | Tota la configuració és a GitHub i les dades de MySQL van a un volum Docker; la infraestructura es recrea amb `docker compose up -d --build` | Verificat el 26/11/2026: còpia amb `mysqldump` i restauració amb 2.709 files ([pla de proves](15-criteris-rendiment-disponibilitat.md#7-pla-de-proves), C4) |
 | T21 | Barreja de *backends* iptables i nftables a la mateixa màquina | Baixa | Mitjà | Mantenir iptables al router i no activar el *backend* nftables experimental de Docker ([estudi previ 11](11-estudi-previ-web-monitor-firewall.md), apartat 4) | Definit |
 | T22 | Una actualització de MySQL a la 8.4 desactiva `mysql_native_password` | Baixa | Mitjà | Fixar MySQL 8.0 i revisar els usuaris abans d'actualitzar ([estudi previ 09](09-estudi-previ.md), apartat 9.3) | Definit |
 | T23 | Conflictes de Git entre els dos integrants | Mitjana | Baix | Una branca de vida curta per cada tasca de ProofHub i Pull Request cap a `main` ([control de versions](14-control-versions.md)) | Aplicat (PR #3 a #11) |
@@ -145,3 +145,4 @@ Les mesures dels riscos laborals són recomanacions generals; no hi ha evidènci
 | 1.3 | 18/11/2026 | Els clients arriben a la intranet per enrutament; riscos actualitzats |
 | 1.4 | 23/11/2026 | S'hi integra la prevenció de riscos (abans en un document a part): una sola taula de riscos tècnics i els riscos laborals; el diari de treball passa a ProofHub |
 | 1.5 | 25/11/2026 | Nou risc T24: tancaments de `vsftpd` (codi 139) |
+| 1.6 | 08/12/2026 | T20: la restauració de la BBDD ja està provada |
