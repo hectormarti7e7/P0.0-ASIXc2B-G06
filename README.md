@@ -24,13 +24,13 @@ Cada servei és un contenidor Docker; els dos clients (Linux i Windows) són mà
 | Sprint | Contingut | Estat |
 |---|---|---|
 | 1 | Imatge base, xarxes, router i firewall base, diagrama, estudis previs i documentació | Tancat |
-| 2 | Serveis: BBDD, web, SSH, DHCP, DNS, FTP, monitor i clients | En curs |
+| 2 | Serveis: BBDD, web, SSH, DHCP, DNS, FTP, monitor i clients | Desplegats; queden proves pendents i el client Windows |
 | 3 | Integració, proves, documentació final i defensa | Pendent |
 
-Ara mateix el `docker-compose.yml` desplega el **router** (`R-N06`) i la **base de dades** (`B-N06`); el client Linux (`PC-L-N06`) és una màquina virtual d'Isard. La resta de serveis tenen la carpeta reservada a `services/` i s'afegeixen al sprint 2. El detall és al [pla del projecte](docs/16-pla-projecte.md).
+El `docker-compose.yml` desplega els vuit contenidors: el **router** (`R-N06`), la **web** (`W-N06`), el **FTP** (`F-N06`), el **SSH** (`S-N06`), la **base de dades** (`B-N06`), el **monitor** (`MON-N06`), el **DNS** (`DNS-N06`) i el **DHCP** (`DHCP-N06`). Els clients (Linux i Windows) són màquines virtuals d'Isard. El detall és al [pla del projecte](docs/16-pla-projecte.md) i els resultats de les proves, al [document 15](docs/15-criteris-rendiment-disponibilitat.md).
 
 ## Posada en marxa
-Requisits: Linux amb Docker Engine 24 o superior, Docker Compose v2 i Git. El procediment complet és al [manual de desplegament](docs/02-desplegament-client.md).
+Requisits: Linux amb Docker Engine 24 o superior, Docker Compose v2 i Git. El procediment complet és al [manual d'instal·lació i administració](docs/02-desplegament-client.md).
 
 ```bash
 git clone git@github.com:hectormarti7e7/P0.0-ASIXc2B-G06.git
@@ -42,10 +42,10 @@ docker compose ps
 
 Per als clients d'Isard (xarxa `itb 6`), després d'aixecar els contenidors s'executa `sudo ./scripts/xarxa-clients.sh` (vegeu [clients](docs/04-clients-isard.md)).
 
-Comprovació ràpida, des del client Linux (màquina virtual d'Isard): arriba al router.
+Comprovació ràpida, a l'equip dels serveis: el script mostra `PASS` o `FAIL` per a cada prova.
 
 ```bash
-ping -c 2 10.213.2.254
+./scripts/comprova.sh
 ```
 
 Per aturar la infraestructura: `docker compose down`.
@@ -53,14 +53,14 @@ Per aturar la infraestructura: `docker compose down`.
 ## Estructura del repositori
 ```
 .
-├── docker-compose.yml     xarxes, router i BBDD
-├── .env.example           NCC=N06 (identificador de l'equip)
-├── scripts/               xarxa-clients.sh: connexió dels clients d'Isard
+├── docker-compose.yml     xarxes i els vuit serveis
+├── .env.example           variables d'entorn (identificador de l'equip i adreça passiva del FTP)
+├── scripts/               xarxa-clients.sh (connexió dels clients d'Isard) i comprova.sh (proves)
 ├── images/base/           imatge base comuna (Dockerfile i entrypoint.sh)
 ├── services/              configuració de cada servei
 │   ├── router/init.sh     reenviament, NAT i firewall
 │   ├── db/                MySQL: init.sh i init.sql
-│   └── dhcp, dns, ftp, monitor, ssh, web   (carpetes reservades per al sprint 2)
+│   └── dhcp, dns, ftp, monitor, ssh, web   configuració de la resta de serveis
 ├── docs/                  documentació (vegeu l'índex)
 ├── tests/                 proves (sprints 2 i 3)
 └── .github/               plantilla de Pull Request
@@ -70,7 +70,7 @@ Per aturar la infraestructura: `docker compose down`.
 L'[índex de la documentació](docs/README.md) llista tots els documents. Els més útils per començar:
 
 - [Arquitectura](docs/01-arquitectura.md)
-- [Manual de desplegament](docs/02-desplegament-client.md)
+- [Manual d'instal·lació i administració](docs/02-desplegament-client.md)
 - [Base de dades MySQL i càrrega del CSV](docs/03-bbdd-mysql.md)
 - [Clients a Isard (itb 6)](docs/04-clients-isard.md)
 - [Router i firewall (a l'arquitectura)](docs/01-arquitectura.md#6-política-del-firewall)

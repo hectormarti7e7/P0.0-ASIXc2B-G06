@@ -6,7 +6,7 @@
 | **Mòdul** | 0379 · Projecte intermodular (ASIX) |
 | **Equip** | G06 (ASIXc2B) · identificador N06 |
 | **Autor** | Josep Pérez |
-| **Versió** | 2.1 · 26/11/2026 · Sprint 2 |
+| **Versió** | 2.2 · 08/12/2026 · Sprint 2 |
 
 ## Índex
 1. [Objectiu i abast](#1-objectiu-i-abast)
@@ -179,6 +179,27 @@ L'script `scripts/comprova.sh` executa part de les proves anteriors i mostra `PA
 2. Afegir-la al document del servei corresponent amb la data real i deixar-ne constància a ProofHub.
 3. Canviar «Pendent» per «Verificat» només en aquest moment.
 
+### 7.7 Evidències
+Captures de pantalla de les proves, fetes el 7 de desembre de 2026 a l'equip dels serveis (`ubuntu-24`). Cada captura mostra la data i l'hora de l'ordre.
+
+| Proves | Captura | Què mostra |
+|---|---|---|
+| F1 | ![F1](img/proves-F1-contenidors.png) | `docker compose ps`: els vuit contenidors en estat `healthy` (`F-N06`, reiniciat fa 24 minuts per una caiguda de `vsftpd`, apartat 4 del [document 24](24-servidor-ftp.md)) |
+| A1 | ![A1](img/proves-A1-comprova.png) | `./scripts/comprova.sh`: «Totes les proves han passat» (17 `PASS`, 0 `FAIL`) |
+| S1 a S4 | ![S1-S4](img/proves-S1-S4-ssh.png) | `sshd -T` amb `permitrootlogin no` i `passwordauthentication no`; els intents d'entrada de `bchecker` i `root` sense clau queden denegats (`Permission denied (publickey)`). L'accés amb clau (S1) no hi surt; es va verificar al [document 07](07-servidor-ssh.md) |
+| S5 a S7 | ![S5-S7](img/proves-S5-S7-web.png) | Web: redirecció HTTP a HTTPS `301`; sense credencials `401`; contrasenya incorrecta `401`; amb credencials `200`; `/health` `200` |
+| S8, S9 | ![S8-S9](img/proves-S8-S9-dmz-bd.png) | Des de la DMZ: port 22 de la BBDD bloquejat i port 3306 obert |
+| S10, S11 | ![S10-S11](img/proves-S10-S11-ftp.png) | FTP: el llistat funciona (`benvinguda.txt` i `pujades`); amb contrasenya incorrecta i amb `root` `curl` acaba amb el codi 56 (error en rebre dades), i no amb el 67 del document 24; en tots dos casos l'accés queda denegat. La prova de sortir de la carpeta (S11) no hi surt |
+| F6, S12 | ![F6-S12](img/proves-F6-S12-dns.png) | El DNS resol `r-n06.asix.local` a `10.213.2.254` i respon `NXDOMAIN` per a un nom inexistent |
+| C1 | ![C1](img/proves-C1-bd-caiguda.png) | `docker stop B-N06` |
+| C2 | ![C2](img/proves-C2-bd-recuperacio.png) | `docker start B-N06` |
+| M1 a M5 | ![M1-M5](img/proves-M1-M5-sondes.png) | Uptime Kuma amb les cinc sondes actives (5 «Up», 0 «Down»); a l'historial hi surten la caiguda i la recuperació de la sonda MySQL i de la web del 07/12/2026 entre les 21:32 i les 21:33, durant la prova C1 i C2 |
+| C4 | ![C4](img/proves-C4-backup-restauracio.png) | Còpia de seguretat de 1,5 MB, taula esborrada i 2.709 files abans i després de restaurar |
+| C5 | ![C5](img/proves-C5-reinici-host.png) | Estat dels contenidors i de `comprova.sh` amb l'equip engegat fa 3 hores (`uptime` a les 21:34): tots tornen `healthy`. La BBDD i el FTP són més recents perquè es van recrear després de l'engegada. L'accés dels clients no es va comprovar |
+| M6 | ![M6](img/proves-M6-estat-sondes.png) | Tauler d'Uptime Kuma en castellà, amb les cinc sondes. **No** és la sortida de `estat_sondes.py` que demana la prova, per això M6 es dona per verificat segons el [document 26](26-monitoritzacio.md) |
+
+Els criteris P1 (latència) i P3 (web amb 10 usuaris) continuen pendents. La captura `img/proves-P1-rendiment-web.png` no es fa servir perquè mostra temps de 0,000 s, que no són una mesura vàlida.
+
 ## 8. Historial de versions
 | Versió | Data | Canvis |
 |---|---|---|
@@ -189,3 +210,4 @@ L'script `scripts/comprova.sh` executa part de les proves anteriors i mostra `PA
 | 1.4 | 19/11/2026 | Primera mesura de P5 (càrrega del CSV) |
 | 2.0 | 23/11/2026 | S'hi integra el pla de proves (abans en un document a part), s'actualitza l'estat de les sondes i s'ajusta D1 a les sondes reals (cinc, cada 20 s) |
 | 2.1 | 26/11/2026 | Primeres mesures de D2, D3, P2, P4, R1 i R2; proves C4, C6 i A1; C5 parcial |
+| 2.2 | 08/12/2026 | Apartat 7.7 amb les captures de les proves |
