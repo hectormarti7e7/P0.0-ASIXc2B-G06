@@ -6,7 +6,7 @@
 | **Mòdul** | 0379 · Projecte intermodular (ASIX) |
 | **Equip** | G06 (ASIXc2B) · identificador N06 |
 | **Autor** | Josep Pérez |
-| **Versió** | 1.6 · 08/12/2026 · Sprint 2 |
+| **Versió** | 1.7 · 08/12/2026 · Sprint 2 |
 
 ## Índex
 1. [Objectiu i abast](#1-objectiu-i-abast)
@@ -55,7 +55,8 @@ Aquest document recull com s'organitza el projecte: les fases, qui fa cada tasca
 | DHCP de la intranet | Hèctor Martí |
 | Monitor de xarxes (Uptime Kuma) amb sondes | Hèctor Martí |
 | Client Windows | Hèctor Martí |
-| DNS (ha de resoldre `R-N06` i `R`) i FTP | Per repartir |
+| DNS (resol `R-N06` i `R`) | Hèctor Martí i Josep Pérez |
+| FTP | Hèctor Martí |
 
 ### Sprint 3
 | Tasca | Responsable |
@@ -146,3 +147,4 @@ Les mesures dels riscos laborals són recomanacions generals; no hi ha evidènci
 | 1.4 | 23/11/2026 | S'hi integra la prevenció de riscos (abans en un document a part): una sola taula de riscos tècnics i els riscos laborals; el diari de treball passa a ProofHub |
 | 1.5 | 25/11/2026 | Nou risc T24: tancaments de `vsftpd` (codi 139) |
 | 1.6 | 08/12/2026 | T20: la restauració de la BBDD ja està provada |
+| 1.7 | 08/12/2026 | DNS i FTP: responsables segons els documents 08 i 24 |

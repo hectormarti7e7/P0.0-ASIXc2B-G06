@@ -5,8 +5,8 @@
 | **Projecte** | P0.0 · Desplegament d'infraestructura |
 | **Mòdul** | 0379 · Projecte intermodular (ASIX) |
 | **Equip** | G06 (ASIXc2B) · identificador N06 |
-| **Autor** | Josep Pérez |
-| **Versió** | 1.3 · 26/11/2026 · Sprint 2 |
+| **Autors** | Josep Pérez, Hèctor Martí |
+| **Versió** | 1.4 · 08/12/2026 · Sprint 2 |
 
 ## Índex
 1. [Objectiu i abast](#1-objectiu-i-abast)
@@ -26,7 +26,7 @@ L'enunciat demana dos PC, un Windows i un Linux. En aquest projecte no són cont
 |---|---|---|---|---|
 | Equip dels serveis | Ubuntu 24 (Docker) | `ubuntu-24.04-desktop` (al *prompt* surt com a `ubuntu-24`) | 192.168.50.22/24 (`enp3s0`) | Fet |
 | Client Linux | Ubuntu 24 | `PC-L-N06` | 192.168.50.50/24 | Verificat el 20/11/2026 (apartat 5) |
-| Client Windows | Windows | `PC-W-N06` | 192.168.50.60/24 | Pendent (responsable: Hèctor Martí) |
+| Client Windows | Windows | `PC-W-N06` | 192.168.50.60/24 | Verificat el 08/12/2026 (apartat 6) |
 
 La VM del client Linux té **una sola targeta de xarxa**, la d'`itb 6` (`enp1s0` en aquesta VM; el nom de la targeta pot ser diferent segons la VM, es veu amb `ip -br addr`). Abans de fixar les adreces .50 i .60 es va comprovar amb `ping` que cap altre equip d'`itb 6` no les feia servir.
 
@@ -159,16 +159,41 @@ su - bchecker -c "whoami"
 *Figura 1. Proves del client Linux (20/11/2026).*
 
 ## 6. Client Windows (PC-W-N06)
-Responsable: Hèctor Martí. Estat: pendent. Procediment previst, que Hèctor Martí ha de fer i verificar a la seva màquina virtual (en acabar, s'hi afegeixen els resultats i la data):
-1. Màquina virtual Windows a Isard amb la targeta d'`itb 6`.
-2. Adreça fixa 192.168.50.60/24, amb 192.168.50.22 com a *gateway* i la ruta cap a la intranet.
-3. MTU a 1500 i ruta cap a la intranet, des d'una consola d'administrador (el nom de la targeta es veu amb `netsh interface ipv4 show interfaces`):
+Màquina virtual Windows 10 (versió 10.0.19045) a Isard, amb una targeta Red Hat VirtIO a `itb 6`. Responsable a ProofHub: Hèctor Martí. Configurada i comprovada el 08/12/2026.
+
+### 6.1 Configuració
+Abans de configurar-la, la targeta no tenia adreça: Windows li va assignar una d'automàtica (`169.254.126.62`) perquè a `itb 6` no hi ha DHCP, i per això els `ping` fallaven amb «Error general». Es va configurar des d'una consola d'administrador (`cmd`):
 ```
-netsh interface ipv4 set subinterface "<nom de la targeta>" mtu=1500 store=persistent
+netsh interface ipv4 set address name="Ethernet" static 192.168.50.60 255.255.255.0 192.168.50.22
+netsh interface ipv4 set dnsservers name="Ethernet" static 1.1.1.1 primary
+netsh interface ipv4 set subinterface "Ethernet" mtu=1500 store=persistent
 route -p add 10.213.2.0 mask 255.255.255.0 192.168.50.22
+net user bchecker bchecker121 /add
+net localgroup Administradores bchecker /add
 ```
-4. Usuari `bchecker` (`net user bchecker bchecker121 /add`) amb els permisos necessaris per entrar a l'equip.
-5. Les mateixes proves de l'apartat 5, amb `ping` i `Test-NetConnection -ComputerName 10.213.2.10 -Port 3306`.
+Notes:
+- En configurar el DNS, `netsh` avisa «El servidor DNS configurat és incorrecte o no existeix», però `ipconfig /all` mostra `1.1.1.1` ja aplicat.
+- El grup `Administradores` és l'equivalent del `sudo` de l'usuari `bchecker` de Linux.
+- El nom de l'equip era `DESKTOP-M9OSKSJ` i es va canviar a `PC-W-N06` des d'una consola d'administrador (en una finestra de PowerShell sense permisos d'administrador, `Rename-Computer` dona «Accés denegat»). Cal reiniciar la màquina.
+- Les regles de l'equip dels serveis (`xarxa-clients.sh`) s'han d'haver executat després de cada reinici d'aquest equip (apartat 3).
+
+### 6.2 Resultats (08/12/2026)
+| Prova | Ordre | Resultat obtingut |
+|---|---|---|
+| Adreça | `ipconfig /all` | `192.168.50.60/24` fixa (DHCP: no), *gateway* `192.168.50.22` i DNS `1.1.1.1` |
+| Rutes | `route print -4` | Rutes persistents: `10.213.2.0/24` i `0.0.0.0/0`, totes dues per `192.168.50.22` |
+| Equip dels serveis | `ping -n 3 192.168.50.22` | 3 de 3, TTL 64, menys d'1 ms |
+| Router | `ping -n 3 10.213.2.254` | 3 de 3, TTL 63, menys d'1 ms |
+| BBDD | `ping -n 3 10.213.2.10` | 3 de 3, TTL 62, menys d'1 ms; repetit després del reinici amb el nom nou, 3 de 3 |
+| Port MySQL | `Test-NetConnection -ComputerName 10.213.2.10 -Port 3306` | `TcpTestSucceeded : True`, origen `192.168.50.60` |
+| Usuari | `net user bchecker` | Compte activa, membre de `Administradores` i `Usuarios` |
+| Nom | `hostname` | `PC-W-N06` |
+
+Els TTL (64, 63 i 62) són els mateixos que mostra el client Linux (apartat 5.1): el camí és el mateix. Des de Windows **no s'han provat** la web, el DNS ni el FTP.
+
+![Client Windows: nom, adreça i ping a la BBDD](img/evidencia-client-windows.png)
+
+*Figura 2. Client Windows (08/12/2026).*
 
 ## 7. Resolució de problemes
 | Símptoma | Causa probable | Solució |
@@ -178,6 +203,7 @@ route -p add 10.213.2.0 mask 255.255.255.0 192.168.50.22
 | Funcionava i ha deixat de funcionar després d'un reinici o d'un `docker compose up` | S'han perdut les regles de l'equip dels serveis | `sudo ./scripts/xarxa-clients.sh --internet` |
 | El client no té Internet (`apt-get update` falla) | Falta l'opció `--internet`, el *gateway* del client no és 192.168.50.22 o no hi ha DNS | Executar el script amb `--internet` i comprovar `ip route` i `nmcli -g ipv4.dns con show <connexió>` |
 | El client no arriba ni a `192.168.50.22` | Adreça o targeta del client incorrectes | `ip -br addr` (el nom de la targeta pot ser `enp1s0` o `enp3s0` segons la VM) i `ip neigh show` |
+| Els `ping` des de Windows donen «Error general» i `ipconfig` mostra una adreça `169.254.x.x` | La targeta no té adreça fixa i a `itb 6` no hi ha DHCP | Configurar l'adreça fixa (apartat 6.1) |
 | Les connexions petites van bé però les grans es queden penjades | La MTU del client és 8946 | Posar la MTU del client a 1500 (apartat 4.2) |
 | Les ordres de l'equip dels serveis fallen amb `No chain/target/match by that name` | S'han executat al client (no té `DOCKER-USER`) | Executar-les a l'equip dels serveis (el *prompt* ha de dir `isard@ubuntu-24`, no `isard@PC-L-N06`) |
 | El script diu que no existeix el pont `br-intranet` | La infraestructura no està aixecada | `docker compose up -d` i tornar a executar el script |
@@ -190,3 +216,4 @@ route -p add 10.213.2.0 mask 255.255.255.0 192.168.50.22
 | 1.1 | 18/11/2026 | Els clients arriben a la intranet per enrutament a través de l'equip dels serveis, amb adreces d'itb 6, perquè `ipvlan` impedia el pas pel router |
 | 1.2 | 20/11/2026 | Client Linux verificat (BBDD, port 3306, ruta i usuari `bchecker`); una sola targeta (`enp1s0`); sortida a Internet pel NAT de l'equip dels serveis (`--internet`) |
 | 1.3 | 26/11/2026 | El client Windows consta com a pendent i amb Hèctor Martí com a responsable |
+| 1.4 | 08/12/2026 | Client Windows configurat i verificat (apartat 6) |
