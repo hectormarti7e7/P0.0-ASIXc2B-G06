@@ -6,7 +6,7 @@
 | **Mòdul** | 0379 · Projecte intermodular (ASIX) |
 | **Equip** | G06 (ASIXc2B) · identificador N06 |
 | **Autor** | Josep Pérez |
-| **Versió** | 2.2 · 08/12/2026 · Sprint 2 |
+| **Versió** | 2.3 · 08/12/2026 · Sprint 2 |
 
 ## Índex
 1. [Objectiu i abast](#1-objectiu-i-abast)
@@ -99,7 +99,7 @@ docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}'
 | Proves de càrrega amb `ab` (P3) | Pendent (sprint 3) |
 
 ## 6. Registre de mesures
-Es completa amb cada mesura feta. S'han mesurat D2, D3, D4, P2, P4, P5, R1 i R2; queden pendents D1, P1 i P3.
+Es completa amb cada mesura feta. S'han mesurat D2, D3, D4, P1, P2, P4, P5, R1 i R2; queden pendents D1 i P3.
 
 | Data | Criteri | Valor mesurat | Objectiu | Compleix | Observacions |
 |---|---|---|---|---|---|
@@ -109,6 +109,7 @@ Es completa amb cada mesura feta. S'han mesurat D2, D3, D4, P2, P4, P5, R1 i R2;
 | 26/11/2026 | D2 | 1 s | 60 s o menys | Sí | `sudo kill -9` del procés principal de `S-N06` i espera que `sshd` torni a respondre; el valor inclou 1 s d'espera fixa de l'ordre. Amb `docker kill` no es reinicia |
 | 26/11/2026 | P2 | 20 de 20 paquets, 1,17 ms de mitjana | Ruta pel router i 0 % de paquets perduts | Sí | `docker exec B-N06 ping -c 20 1.1.1.1`; ruta `default via 10.213.2.254` |
 | 26/11/2026 | P4 | 0,085 s (2.709 files) | 1 s o menys | Sí | `time docker exec B-N06 mysql ... "SELECT COUNT(*) ..."`; inclou el cost del `docker exec` |
+| 08/12/2026 | P1 | 20 de 20 paquets, 0,370 ms de mitjana (mínim 0,260 ms, màxim 1,106 ms) | 5 ms o menys i 0 % de paquets perduts | Sí | `ping -c 20 10.213.2.254` des de `PC-L-N06` (192.168.50.50), amb les regles de `xarxa-clients.sh` actives |
 | 26/11/2026 | R1 | 464,6 MiB (`B-N06`); la resta, 215,5 MiB o menys | 512 MiB o menys (BBDD, 1 GiB) | Sí | `docker stats --no-stream`, 3 minuts després d'arrencar l'equip |
 | 26/11/2026 | R2 | `B-N06` 5,5 %, `DNS-N06` 5,2 %, `R-N06` 4,6 %, `S-N06` 4,1 %; la resta, 0,33 % o menys | 5 % o menys | No | Una sola mostra, 3 minuts després d'arrencar l'equip i per tant no en repòs; cal repetir-la |
 
@@ -198,7 +199,7 @@ Captures de pantalla de les proves, fetes el 7 de desembre de 2026 a l'equip del
 | C5 | ![C5](img/proves-C5-reinici-host.png) | Estat dels contenidors i de `comprova.sh` amb l'equip engegat fa 3 hores (`uptime` a les 21:34): tots tornen `healthy`. La BBDD i el FTP són més recents perquè es van recrear després de l'engegada. L'accés dels clients no es va comprovar |
 | M6 | ![M6](img/proves-M6-estat-sondes.png) | Tauler d'Uptime Kuma en castellà, amb les cinc sondes. **No** és la sortida de `estat_sondes.py` que demana la prova, per això M6 es dona per verificat segons el [document 26](26-monitoritzacio.md) |
 
-Els criteris P1 (latència) i P3 (web amb 10 usuaris) continuen pendents. La captura `img/proves-P1-rendiment-web.png` no es fa servir perquè mostra temps de 0,000 s, que no són una mesura vàlida.
+El criteri P3 (web amb 10 usuaris) continua pendent. La captura `img/proves-P1-rendiment-web.png` no es fa servir perquè mostra temps de 0,000 s, que no són una mesura vàlida; la mesura de P1 (latència) és la del 08/12/2026 de l'apartat 6.
 
 ## 8. Historial de versions
 | Versió | Data | Canvis |
@@ -211,3 +212,4 @@ Els criteris P1 (latència) i P3 (web amb 10 usuaris) continuen pendents. La cap
 | 2.0 | 23/11/2026 | S'hi integra el pla de proves (abans en un document a part), s'actualitza l'estat de les sondes i s'ajusta D1 a les sondes reals (cinc, cada 20 s) |
 | 2.1 | 26/11/2026 | Primeres mesures de D2, D3, P2, P4, R1 i R2; proves C4, C6 i A1; C5 parcial |
 | 2.2 | 08/12/2026 | Apartat 7.7 amb les captures de les proves |
+| 2.3 | 08/12/2026 | Mesura de P1 (latència des del client Linux) |
