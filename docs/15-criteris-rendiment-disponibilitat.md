@@ -6,7 +6,7 @@
 | **Mòdul** | 0379 · Projecte intermodular (ASIX) |
 | **Equip** | G06 (ASIXc2B) · identificador N06 |
 | **Autor** | Josep Pérez |
-| **Versió** | 2.4 · 08/12/2026 · Sprint 2 |
+| **Versió** | 2.6 · 08/12/2026 · Sprint 2 |
 
 ## Índex
 1. [Objectiu i abast](#1-objectiu-i-abast)
@@ -33,7 +33,7 @@ Aquest document defineix els criteris de rendiment i de disponibilitat de la inf
 | ID | Criteri | Objectiu | Servei afectat |
 |---|---|---|---|
 | D1 | Disponibilitat dels serveis | 99 % o més a la finestra de mesura, amb una sonda cada 20 s | Web, BBDD, DNS, FTP i SSH (les cinc sondes del monitor) |
-| D2 | Temps de recuperació després d'aturar un contenidor amb `docker kill` | 60 s o menys | Tots els serveis |
+| D2 | Temps de recuperació després d'una caiguda del procés principal d'un contenidor (`kill -9`) | 60 s o menys | Tots els serveis |
 | D3 | Arrencada del router fins a l'estat `healthy` | 30 s o menys | Router |
 | D4 | Arrencada de la BBDD fins a l'estat `healthy`, en la primera arrencada | 120 s o menys | BBDD |
 | P1 | Latència entre equips d'una mateixa xarxa | 5 ms o menys de mitjana i 0 % de paquets perduts | Xarxes |
@@ -53,10 +53,10 @@ docker inspect -f '{{.State.Health.Status}}' R-N06
 ```
 
 ### Recuperació (D2)
-Es desa l'hora i s'atura el contenidor; després es comparen les hores dels esdeveniments `kill` i `start`, o el moment en què la sonda d'Uptime Kuma torna a estar en verd:
+Amb `docker kill` o `docker stop`, Docker ho tracta com una parada manual i no aplica `restart: unless-stopped`; per això la caiguda es simula matant el procés principal del contenidor, com si hagués fallat (es va fer així el 26/11/2026). Es compara l'hora dels esdeveniments `die` i `start`, o el moment en què el servei torna a respondre:
 ```bash
-docker kill R-N06
-docker events --since 5m --until 0s --filter container=R-N06 --filter event=kill --filter event=start
+sudo kill -9 $(docker inspect -f '{{.State.Pid}}' S-N06)
+docker events --since 5m --until 0s --filter container=S-N06 --filter event=die --filter event=start
 ```
 
 ### Disponibilitat (D1)
@@ -141,7 +141,7 @@ Convencions: `W-N06` web, `F-N06` FTP, `S-N06` SSH, `B-N06` base de dades, `DNS-
 | F6 | Resolució DNS del router | `dig @10.213.2.53 r-n06.asix.local` | `10.213.2.254` | Verificat (doc 08) |
 | F7 | Concessió DHCP | `nmap --script broadcast-dhcp-discover` i `udhcpc` | Cicle DISCOVER, OFFER, REQUEST, ACK | Verificat (doc 25) |
 | F8 | Client Linux arriba als serveis | Ping i SSH des de `PC-L-N06` | Respostes correctes | Verificat (docs 04 i 07) |
-| F9 | Client Windows arriba als serveis | Pings a 192.168.50.22, 10.213.2.1, 10.213.2.254 i 10.213.2.10 | Respostes correctes | **Pendent** (Hèctor Martí) |
+| F9 | Client Windows arriba als serveis | Pings a 192.168.50.22, 10.213.2.254 i 10.213.2.10, i `Test-NetConnection` al port 3306 de la BBDD | Respostes correctes | Verificat el 08/12/2026 ([document 04](04-clients-isard.md#6-client-windows-pc-w-n06)): 3 de 3 als tres pings i port 3306 obert |
 | F10 | Usuari `bchecker` als contenidors | `docker exec <contenidor> id bchecker` als vuit contenidors | L'usuari existeix i és del grup `sudo` | Verificat el 23/11/2026: `uid=1000` a set contenidors i `uid=1001` a `MON-N06`, tots amb el grup `sudo` |
 
 ### 7.2 Proves de seguretat
@@ -210,6 +210,7 @@ Captures de pantalla de les proves, fetes el 7 de desembre de 2026 a l'equip del
 | C4 | ![C4](img/proves-C4-backup-restauracio.png) | Còpia de seguretat de 1,5 MB, taula esborrada i 2.709 files abans i després de restaurar |
 | C5 | ![C5](img/proves-C5-reinici-host.png) | Estat dels contenidors i de `comprova.sh` amb l'equip engegat fa 3 hores (`uptime` a les 21:34): tots tornen `healthy`. La BBDD i el FTP són més recents perquè es van recrear després de l'engegada. L'accés dels clients no es va comprovar |
 | R2 | ![R2](img/proves-R2-cpu-reposo.png) | Mitjana de CPU de cada contenidor durant 300 s (de les 13:07:51 a les 13:12:51): 1,80 % o menys |
+| F9 | ![F9](img/evidencia-client-windows.png) | Client Windows (`PC-W-N06`, 192.168.50.60): nom, adreça i ping a la BBDD, 3 de 3 |
 | M6 | ![M6](img/proves-M6-estat-sondes.png) | Tauler d'Uptime Kuma en castellà, amb les cinc sondes. **No** és la sortida de `estat_sondes.py` que demana la prova, per això M6 es dona per verificat segons el [document 26](26-monitoritzacio.md) |
 
 El criteri P3 (web amb 10 usuaris) continua pendent. La captura `img/proves-P1-rendiment-web.png` no es fa servir perquè mostra temps de 0,000 s, que no són una mesura vàlida; la mesura de P1 (latència) és la del 08/12/2026 de l'apartat 6.
@@ -227,3 +228,5 @@ El criteri P3 (web amb 10 usuaris) continua pendent. La captura `img/proves-P1-r
 | 2.2 | 08/12/2026 | Apartat 7.7 amb les captures de les proves |
 | 2.3 | 08/12/2026 | Mesura de P1 (latència des del client Linux) |
 | 2.4 | 08/12/2026 | Segona mesura de R2: cinc mostres de `docker stats` (amb pics) i mitjana de 300 s amb el comptador de cgroup |
+| 2.5 | 08/12/2026 | F9 verificada amb el client Windows; la prova ja no inclou el ping a `10.213.2.1` (l'adreça de l'equip dels serveis a la intranet, redundant amb `192.168.50.22`) i afegeix el port 3306 |
+| 2.6 | 08/12/2026 | D2 i el seu mètode es defineixen amb `kill -9`, que és com es va mesurar (amb `docker kill` el contenidor no es reinicia) |
