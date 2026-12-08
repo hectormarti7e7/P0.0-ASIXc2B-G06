@@ -57,7 +57,7 @@ Les dades numèriques i els fets verificables (quotes, dates, llicències, versi
 | **Origen** | Creat per Igor Sysoev (2004) per al portal rus Rambler | Projecte iniciat el 1995 a partir de NCSA HTTPd |
 | **Qui el governa** | Empresa NGINX Inc., adquirida per **F5** el març de 2019 per uns **670 M$** | **Apache Software Foundation** (comunitat de desenvolupadors) |
 | **Llicència** | BSD de 2 clàusules (versió oberta); *NGINX Plus* és propietari | Apache License 2.0 |
-| **Versió estable de referència** | Pendent de verificar al contenidor (`docker exec W-N06 nginx -v`) | 2.4.69 (1/10/2026) |
+| **Versió estable de referència** | nginx/1.18.0 (Ubuntu), comprovat al contenidor el 08/12/2026 amb `docker exec W-N06 nginx -v` | 2.4.69 (1/10/2026); el 08/12/2026 la pàgina oficial llista la 2.4.71 (11/11/2026) |
 | **Quota de mercat (oct. 2026)** | **30,3 %** dels llocs amb servidor conegut | **21,4 %** |
 | **Model d'execució** | Orientat a esdeveniments, amb pocs processos | Diversos MPM: asíncron (*event*), amb fils (*worker*) i per processos (*prefork*) |
 | **Configuració** | Arbre de fitxers central; no hi ha `.htaccess` | Admet `.htaccess` per directori, útil en allotjament compartit |
@@ -108,7 +108,7 @@ Apache està al **21,4 %** el 19/10/2026. Com a context històric, el 2010 Apach
 ### 2.7 Limitacions de l'estudi
 - No s'han mesurat rendiments propis (peticions/s). Es farà amb `ab` al sprint 3, dins del criteri P3 del [document 15](15-criteris-rendiment-disponibilitat.md) (RA2).
 - Les afirmacions de rendiment relatiu entre nginx i Apache són criteri general, no un resultat.
-- La versió de nginx del contenidor no s'ha verificat en aquesta redacció.
+- La versió de nginx del contenidor (1.18.0, de la distribució Ubuntu) es va comprovar el 08/12/2026; no s'ha comparat amb la versió més recent publicada per F5.
 ---
  
 ## 3. Monitoratge: Uptime Kuma vs Zabbix
@@ -139,21 +139,21 @@ Apache està al **21,4 %** el 19/10/2026. Com a context històric, el 2010 Apach
 |---|---|---|---|
 | Uptime Kuma | Projecte comunitari amb un mantenidor principal (Louis Lam); finançament per *sponsors* | Codi obert (MIT); **no hi ha versió gestionada oficial** | MIT i ≈ 85.194 estrelles el 13/04/2026; sense oferta cloud pròpia |
 | Zabbix | **Zabbix LLC (SIA Zabbix)**, Riga (Letònia) | Programari lliure; ingressos per **suport, formació i serveis**; hi ha *Zabbix Cloud* (SaaS) | AGPLv3 des del 7.0 |
-| Alternatives al mercat | **Datadog**, **Grafana Labs/Prometheus**, **Paessler (PRTG)**, **Nagios** | SaaS de pagament (Datadog); observabilitat oberta (Grafana/Prometheus); llicència comercial (PRTG); híbrid (Nagios) | Vegeu `13-analisi-mercat.md` |
+| Alternatives al mercat | **Datadog**, **Grafana Labs/Prometheus**, **Paessler (PRTG)**, **Nagios** | SaaS de pagament (Datadog); observabilitat oberta (Grafana/Prometheus); llicència comercial (PRTG); híbrid (Nagios) | No s'han analitzat en detall |
  
 ### 3.4 Anàlisi estratègica
  
 | Dimensió | Uptime Kuma | Zabbix |
 |---|---|---|
 | **Risc de govern** | Dependència d'un projecte petit; mitigat per la llicència MIT, que permet fer *fork* | Empresa estable; **canvi de llicència a AGPLv3** (juny 2024) que cal conèixer si s'ofereix com a servei |
-| **Risc de versió** | Hem desplegat la v1 mentre ja existeix la v2, amb canvis incompatibles (insígnies, còpies, correu); cal ruta de migració | Versió 8.0 LTS planificada per al 3T 2026; **cal verificar si ja ha sortit** |
+| **Risc de versió** | Hem desplegat la v1 mentre ja existeix la v2, amb canvis incompatibles (insígnies, còpies, correu); cal ruta de migració | Zabbix 8.0 LTS ja ha sortit: anunciada el 05/11/2026 (comprovat el 08/12/2026 a [zabbix.com](https://www.zabbix.com/pr/pr915)) |
 | **Corba d'aprenentatge** | Baixa: interfície web i assistents | Mitjana-alta: plantilles, macros i activadors |
 | **Mètriques de sistema (CPU, RAM, disc)** | No les cobreix; per a això s'usa `docker stats` | Sí, amb agent |
  
 ### 3.5 Conclusió justificada
 **Es manté Uptime Kuma per a P0.0**, per quatre raons:
  
-1. **Encaix amb RA2:** el criteri de rendiment i disponibilitat s'ha de definir amb **mètriques mesurables**; *uptime* i temps de resposta per sonda són justament el que mesura Kuma. El temps de recuperació després de `docker kill` es llegirà directament dels seus gràfics.
+1. **Encaix amb RA2:** el criteri de rendiment i disponibilitat s'ha de definir amb **mètriques mesurables**; *uptime* i temps de resposta per sonda són justament el que mesura Kuma. El temps de recuperació després d'una caiguda del procés principal d'un contenidor (`kill -9`) es comprova amb les sondes i amb `docker events` (vegeu el [document 15](15-criteris-rendiment-disponibilitat.md)).
 2. **Cost operatiu mínim:** un sol contenidor amb un volum, coherent amb el principi «un contenidor per servei» i amb `docker compose up -d --build`.
 3. **Llicència sense restriccions:** MIT.
 4. **Proporcionalitat:** muntar Zabbix per vigilar 9 contenidors seria sobredimensionar el projecte (valoració no mesurada).
@@ -161,7 +161,7 @@ Apache està al **21,4 %** el 19/10/2026. Com a context històric, el 2010 Apach
  
 ### 3.6 Limitacions de l'estudi
 - La versió 2 de Kuma **no s'ha provat** en aquest entorn; les dades provenen de premsa tècnica i s'hauran de verificar al repositori oficial.
-- La data de publicació de la v2.0 apareix diferent segons la font (2024 en un bloc, 2025 en la premsa); es prenen les dades de la premsa tècnica (vegeu `12-recopilacio-informacio.md`, §6).
+- La data de publicació de la v2.0 apareix diferent segons la font (2024 en un bloc, 2025 en la premsa); es prenen les dades de la premsa tècnica (fonts [10] i [11]).
 - No s'ha mesurat el consum de memòria de Zabbix; la comparació de pes és una estimació.
 ---
  
@@ -220,7 +220,7 @@ Les regles són a `services/router/init.sh`.
 **Pas següent recomanat (fora d'abast de P0.0):** provar la traducció de les regles amb `iptables-translate` en una branca de prova, sense tocar `main`.
  
 ### 4.6 Limitacions de l'estudi
-- No s'ha verificat dins del contenidor si `iptables` usa el *backend* legacy o `nf_tables` (`docker exec R-N06 iptables -V`). Queda com a prova a `12-recopilacio-informacio.md`, §8.
+- El 08/12/2026 es va comprovar dins del contenidor amb `docker exec R-N06 iptables -V`: `iptables v1.8.7 (nf_tables)`. Per tant, `iptables` del router fa servir el *backend* `nf_tables` (la capa de compatibilitat `iptables-nft`) i no el *legacy*; les regles de `init.sh` s'escriuen igualment amb la sintaxi d'iptables.
 - No s'han comparat rendiments entre tots dos, ja que no és rellevant per al volum de trànsit del projecte.
 ---
  
@@ -236,7 +236,7 @@ Les regles són a `services/router/init.sh`.
  
 ## 6. Fonts
  
-Nivell de fiabilitat: **A** = primària, **B** = secundària, **C** = bloc/premsa. Totes consultades el 21/10/2026. La numeració és compartida amb els documents 12 i 13.
+Nivell de fiabilitat: **A** = primària, **B** = secundària, **C** = bloc/premsa. Totes consultades el 21/10/2026. La numeració no és correlativa.
  
 ### Servidors web
  
@@ -246,7 +246,7 @@ Nivell de fiabilitat: **A** = primària, **B** = secundària, **C** = bloc/prems
 - **[4]** W3Techs. *Usage statistics of Nginx Version 1* (16/02/2026). https://w3techs.com/technologies/details/ws-nginx/1 — **B**
 - **[5]** F5 Networks. *Form 8-K, Exhibit 99.1: F5 acquires NGINX* (11/03/2019). https://www.sec.gov/Archives/edgar/data/1048695/000119312519070884/d713823dex991.htm — **A**
 - **[6]** Wikipedia. *Nginx*. https://en.wikipedia.org/wiki/Nginx — **B** (llicència i adquisició; contrastat amb [5])
-- **[7]** Wikipedia. *Apache HTTP Server*. https://en.wikipedia.org/wiki/Apache_HTTP_Server — **B** (versió 2.4.69 i llicència; **[VERIFICAR a httpd.apache.org]**)
+- **[7]** Wikipedia. *Apache HTTP Server*. https://en.wikipedia.org/wiki/Apache_HTTP_Server — **B** (versió 2.4.69 i llicència; el 08/12/2026 [httpd.apache.org](https://httpd.apache.org/download.cgi) llista la 2.4.71, publicada l'11/11/2026)
 - **[36]** W3Techs. *Nginx reaches 33.3% web server market share while Apache falls below 50%* (10/04/2017). https://w3techs.com/blog/entry/nginx_reaches_33_3_percent_web_server_market_share_while_apache_falls_below_50_percent — **B**
 - **[37]** W3Techs. *Highlights of web technology surveys, September 2010*. https://w3techs.com/blog/entry/highlights_of_web_technology_surveys_september_2010 — **B**
 ### Monitoratge
