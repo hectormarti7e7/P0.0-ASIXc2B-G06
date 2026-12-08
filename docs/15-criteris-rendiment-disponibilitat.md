@@ -6,7 +6,7 @@
 | **Mòdul** | 0379 · Projecte intermodular (ASIX) |
 | **Equip** | G06 (ASIXc2B) · identificador N06 |
 | **Autor** | Josep Pérez |
-| **Versió** | 2.6 · 08/12/2026 · Sprint 2 |
+| **Versió** | 2.7 · 09/12/2026 · Sprint 2 |
 
 ## Índex
 1. [Objectiu i abast](#1-objectiu-i-abast)
@@ -76,10 +76,10 @@ Ha de mostrar `default via 10.213.2.254` i cap paquet perdut.
 
 ### Web i BBDD (P3, P4, P5)
 ```bash
-ab -n 200 -c 10 http://10.213.1.10/
+ab -n 200 -c 10 -A bchecker:bchecker121 https://192.168.50.22/
 time mysql -h 10.213.2.10 -ubchecker -pbchecker121 equipaments -e "SELECT COUNT(*) FROM <taula>;"
 ```
-`ab` forma part d'`apache2-utils` i s'instal·la al client de proves. El temps de càrrega del CSV (P5) és el que triga a executar-se l'script de càrrega.
+`ab` forma part d'`apache2-utils` i s'instal·la al client de proves. La web demana autenticació i va per HTTPS: sense credencials totes les respostes són 401, de manera que la mesura només és vàlida si a la sortida no apareix `Non-2xx responses`. El temps de càrrega del CSV (P5) és el que triga a executar-se l'script de càrrega.
 
 ### Recursos (R1, R2)
 ```bash
@@ -106,10 +106,10 @@ El mètode s'ha ampliat després de veure els pics; el registre de mesures (apar
 | Sondes d'Uptime Kuma per servei | Fet ([document 26](26-monitoritzacio.md)) |
 | Prova de caiguda i recuperació de la BBDD (`docker stop` i `docker start`) | Fet (23/11/2026, [document 26](26-monitoritzacio.md)) |
 | Prova de recuperació d'un contenidor (D2) | Fet (26/11/2026, apartat 6). Amb `docker kill` el contenidor no es reinicia, perquè Docker ho tracta com una parada manual |
-| Proves de càrrega amb `ab` (P3) | Pendent (sprint 3) |
+| Proves de càrrega amb `ab` (P3) | Fet (09/12/2026, apartat 6) |
 
 ## 6. Registre de mesures
-Es completa amb cada mesura feta. S'han mesurat D2, D3, D4, P1, P2, P4, P5, R1 i R2; queden pendents D1 i P3.
+Es completa amb cada mesura feta. S'han mesurat D2, D3, D4, P1, P2, P3, P4, P5, R1 i R2; queda pendent D1.
 
 | Data | Criteri | Valor mesurat | Objectiu | Compleix | Observacions |
 |---|---|---|---|---|---|
@@ -124,6 +124,7 @@ Es completa amb cada mesura feta. S'han mesurat D2, D3, D4, P1, P2, P4, P5, R1 i
 | 26/11/2026 | R2 | `B-N06` 5,5 %, `DNS-N06` 5,2 %, `R-N06` 4,6 %, `S-N06` 4,1 %; la resta, 0,33 % o menys | 5 % o menys | No | Una sola mostra, 3 minuts després d'arrencar l'equip i per tant no en repòs; cal repetir-la |
 | 08/12/2026 | R2 (`docker stats`) | Cinc mostres, una cada minut (13:01 a 13:05), amb l'equip engegat fa 10 minuts: en cada mostra hi ha un contenidor per sobre del 5 %, sempre un de diferent: `R-N06` 5,93 % i 5,09 %, `B-N06` 7,64 %, `W-N06` 5,02 %, `DNS-N06` 5,24 %, `DHCP-N06` 5,17 %. La resta, 4,57 % o menys; `S-N06` i `F-N06`, 0,02 % o menys | 5 % o menys | No | Pics d'una sola mostra; fora dels pics, la majoria de valors són de 0,73 % o menys (l'excepció és `MON-N06`, amb 4,57 % en una mostra). No s'ha determinat la causa |
 | 08/12/2026 | R2 (mitjana de 300 s) | `B-N06` 1,80 %, `R-N06` 1,58 %, `W-N06` 1,47 %, `MON-N06` 1,29 %, `DNS-N06` 1,00 %, `S-N06` 1,00 %, `DHCP-N06` 0,93 %, `F-N06` 0,00 % | 5 % o menys | Sí | De les 13:07:51 a les 13:12:51, amb l'equip engegat fa 17 minuts i sense tocar res (`img/proves-R2-cpu-reposo.png`). `F-N06` es reinicia sol per la fallada de `vsftpd` i no consta si ho va fer durant la mesura, per això el seu 0,00 % no es pot donar per segur |
+| 09/12/2026 | P3 | 200 peticions, 0 fallides, cap resposta no 2xx; 32,3 ms de mitjana per petició amb 10 usuaris en paral·lel (309,6 peticions per segon) | 0 peticions fallides i 500 ms o menys | Sí | `ab -n 200 -c 10 -A bchecker:bchecker121 https://192.168.50.22/` des de `PC-L-N06`, pàgina de portada (`img/proves-P3-rendiment-web.png`). Una primera execució amb les credencials buides va donar 401 a les 200 peticions i es va descartar |
 
 ## 7. Pla de proves
 La columna «Resultat» només s'omple amb el que s'ha executat de veritat; la resta queda com a **Pendent**. Els resultats detallats són als documents de cada servei.
@@ -211,9 +212,10 @@ Captures de pantalla de les proves, fetes el 7 de desembre de 2026 a l'equip del
 | C5 | ![C5](img/proves-C5-reinici-host.png) | Estat dels contenidors i de `comprova.sh` amb l'equip engegat fa 3 hores (`uptime` a les 21:34): tots tornen `healthy`. La BBDD i el FTP són més recents perquè es van recrear després de l'engegada. L'accés dels clients no es va comprovar |
 | R2 | ![R2](img/proves-R2-cpu-reposo.png) | Mitjana de CPU de cada contenidor durant 300 s (de les 13:07:51 a les 13:12:51): 1,80 % o menys |
 | F9 | ![F9](img/evidencia-client-windows.png) | Client Windows (`PC-W-N06`, 192.168.50.60): nom, adreça i ping a la BBDD, 3 de 3 |
+| P3 | ![P3](img/proves-P3-rendiment-web.png) | `ab` amb 200 peticions i 10 en paral·lel contra la web: 0 fallides, sense respostes no 2xx i 32,3 ms de mitjana |
 | M6 | ![M6](img/proves-M6-estat-sondes.png) | Tauler d'Uptime Kuma en castellà, amb les cinc sondes. **No** és la sortida de `estat_sondes.py` que demana la prova, per això M6 es dona per verificat segons el [document 26](26-monitoritzacio.md) |
 
-El criteri P3 (web amb 10 usuaris) continua pendent. La captura `img/proves-P1-rendiment-web.png` no es fa servir perquè mostra temps de 0,000 s, que no són una mesura vàlida; la mesura de P1 (latència) és la del 08/12/2026 de l'apartat 6.
+La captura `img/proves-P1-rendiment-web.png` no es fa servir perquè mostra temps de 0,000 s, que no són una mesura vàlida; la mesura de P1 (latència) és la del 08/12/2026 de l'apartat 6.
 
 ## 8. Historial de versions
 | Versió | Data | Canvis |
@@ -230,3 +232,4 @@ El criteri P3 (web amb 10 usuaris) continua pendent. La captura `img/proves-P1-r
 | 2.4 | 08/12/2026 | Segona mesura de R2: cinc mostres de `docker stats` (amb pics) i mitjana de 300 s amb el comptador de cgroup |
 | 2.5 | 08/12/2026 | F9 verificada amb el client Windows; la prova ja no inclou el ping a `10.213.2.1` (l'adreça de l'equip dels serveis a la intranet, redundant amb `192.168.50.22`) i afegeix el port 3306 |
 | 2.6 | 08/12/2026 | D2 i el seu mètode es defineixen amb `kill -9`, que és com es va mesurar (amb `docker kill` el contenidor no es reinicia) |
+| 2.7 | 09/12/2026 | Mesura de P3 (web amb 10 usuaris en paral·lel) i mètode de P3 amb HTTPS i autenticació |
