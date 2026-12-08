@@ -106,7 +106,7 @@ Apache està al **21,4 %** el 19/10/2026. Com a context històric, el 2010 Apach
 **Quan triaria Apache:** si calgués `.htaccess` per a aplicacions de tercers (p. ex. un CMS en allotjament compartit) o integració amb mòduls específics. No és el cas.
  
 ### 2.7 Limitacions de l'estudi
-- No s'han mesurat rendiments propis (peticions/s). Es farà amb `ab` al sprint 3, dins del criteri P3 del [document 15](15-criteris-rendiment-disponibilitat.md) (RA2).
+- Rendiment propi: el 09/12/2026 es va mesurar la web amb `ab` (criteri P3 del [document 15](15-criteris-rendiment-disponibilitat.md)): 32,3 ms de mitjana amb 10 usuaris en paral·lel. No s'ha comparat amb Apache.
 - Les afirmacions de rendiment relatiu entre nginx i Apache són criteri general, no un resultat.
 - La versió de nginx del contenidor (1.18.0, de la distribució Ubuntu) es va comprovar el 08/12/2026; no s'ha comparat amb la versió més recent publicada per F5.
 ---
