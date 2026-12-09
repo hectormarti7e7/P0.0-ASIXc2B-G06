@@ -6,7 +6,7 @@
 | **Mòdul** | 0379 · Projecte intermodular (ASIX) |
 | **Equip** | G06 (ASIXc2B) · identificador N06 |
 | **Autor** | Josep Pérez |
-| **Versió** | 2.0 · 23/11/2026 · Sprint 2 |
+| **Versió** | 2.1 · 09/12/2026 · Sprint 2 |
 
 ## Índex
 1. [Objectiu i abast](#1-objectiu-i-abast)
@@ -26,7 +26,7 @@
 15. [Historial de versions](#15-historial-de-versions)
 
 ## 1. Objectiu i abast
-Aquest manual explica com instal·lar, operar i mantenir tota la infraestructura: la **imatge base**, les **tres xarxes** (DMZ, Intranet i NAT) i els **serveis** (router, BBDD, web, FTP, SSH, DNS, DHCP i monitor). Substitueix els manuals separats del sprint 1 i del sprint 2. El detall de cada servei és als documents que s'hi enllacen.
+Aquest manual explica com instal·lar, operar i mantenir tota la infraestructura: la **imatge base**, les **tres xarxes** (DMZ, Intranet i NAT) i els **serveis** (router, BBDD, web, FTP, SSH, DNS, DHCP i monitor). Substitueix els manuals separats del sprint 1 i del sprint 2. Aquest és el **manual per al client**: qui rep la infraestructura hi troba com desplegar-la, operar-la i comprovar-la. La **documentació d'administració** de cada part és als documents dels serveis ([arquitectura](01-arquitectura.md), [BBDD](03-bbdd-mysql.md), [clients](04-clients-isard.md), [web](06-aplicacio-web.md), [SSH](07-servidor-ssh.md), [DNS](08-servidor-dns.md), [FTP](24-servidor-ftp.md), [DHCP](25-servidor-dhcp.md) i [monitor](26-monitoritzacio.md)), amb la configuració, la seguretat i les proves de cada un. El detall de cada servei és als documents que s'hi enllacen.
 
 ## 2. Requisits
 - Linux (provat a Ubuntu 24) amb **Docker Engine 24 o superior** i **Docker Compose v2**.
@@ -209,3 +209,4 @@ FTP sense TLS, DHCP que no arriba als clients de `itb 6`, regles de l'host no pe
 | 1.1 | 17/11/2026 | Clients fora del compose |
 | 1.2 | 18/11/2026 | Els clients d'Isard arriben a la intranet per enrutament (`scripts/xarxa-clients.sh`) |
 | 2.0 | 23/11/2026 | Manual únic d'instal·lació i administració: serveis, desplegament complet, operació, manteniment, incidències i limitacions |
+| 2.1 | 09/12/2026 | L'abast indica que és el manual per al client i enllaça la documentació d'administració de cada servei |
