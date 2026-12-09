@@ -6,7 +6,7 @@
 | **Mòdul** | 0379 · Projecte intermodular (ASIX) |
 | **Equip** | G06 (ASIXc2B) · identificador N06 |
 | **Autor** | Josep Pérez |
-| **Versió** | 1.8 · 09/12/2026 · Sprint 2 |
+| **Versió** | 1.9 · 09/12/2026 · Sprint 2 |
 
 ## Índex
 1. [Objectiu i abast](#1-objectiu-i-abast)
@@ -65,7 +65,7 @@ Aquest document recull com s'organitza el projecte: les fases, qui fa cada tasca
 | Proves de rendiment i disponibilitat | Josep Pérez |
 | Documentació per al client i per a l'administrador | Josep Pérez i Hèctor Martí |
 
-Estat a 09/12/2026: les regles del firewall i el reenviament de ports s'han fet i es documenten al [document 01](01-arquitectura.md). Les proves de rendiment estan mesurades, llevat de D1 (disponibilitat d'una hora sense aturades), que continua pendent ([document 15](15-criteris-rendiment-disponibilitat.md#6-registre-de-mesures)). La documentació de client i d'administrador són els documents 02, 04 i els de cada servei.
+Estat a 09/12/2026: les regles del firewall i el reenviament de ports s'han fet i es documenten al [document 01](01-arquitectura.md). Les proves de rendiment estan mesurades, llevat de D1 (disponibilitat d'una hora sense aturades), que continua pendent ([document 15](15-criteris-rendiment-disponibilitat.md#6-registre-de-mesures)). La documentació per al client és el [manual del document 02](02-desplegament-client.md) i la d'administrador, els documents de cada servei.
 
 ## 4. Recursos
 | Tipus | Recurs |
@@ -150,3 +150,4 @@ Les mesures dels riscos laborals són recomanacions generals; no hi ha evidènci
 | 1.6 | 08/12/2026 | T20: la restauració de la BBDD ja està provada |
 | 1.7 | 08/12/2026 | DNS i FTP: responsables segons els documents 08 i 24 |
 | 1.8 | 09/12/2026 | Sprint 3: responsables assignats i estat de cada tasca; es treu la fila de la defensa; T24 amb la mesura del 09/12/2026 |
+| 1.9 | 09/12/2026 | Documentació de client (document 02) i d'administrador (documents dels serveis) diferenciades |
