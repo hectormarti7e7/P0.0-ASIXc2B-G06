@@ -6,7 +6,7 @@
 | **Mòdul** | 0379 · Projecte intermodular (ASIX) |
 | **Equip** | G06 (ASIXc2B) · identificador N06 |
 | **Autor** | Josep Pérez |
-| **Versió** | 1.7 · 08/12/2026 · Sprint 2 |
+| **Versió** | 1.8 · 09/12/2026 · Sprint 2 |
 
 ## Índex
 1. [Objectiu i abast](#1-objectiu-i-abast)
@@ -61,10 +61,11 @@ Aquest document recull com s'organitza el projecte: les fases, qui fa cada tasca
 ### Sprint 3
 | Tasca | Responsable |
 |---|---|
-| Regles del firewall (BBDD, DNS) i reenviament de ports | Per repartir |
-| Proves de rendiment i disponibilitat | Per repartir |
-| Documentació per al client i per a l'administrador | Per repartir |
-| Preparació de la defensa | Josep Pérez i Hèctor Martí |
+| Regles del firewall (BBDD, DNS) i reenviament de ports | Josep Pérez i Hèctor Martí |
+| Proves de rendiment i disponibilitat | Josep Pérez |
+| Documentació per al client i per a l'administrador | Josep Pérez i Hèctor Martí |
+
+Estat a 09/12/2026: les regles del firewall i el reenviament de ports s'han fet i es documenten al [document 01](01-arquitectura.md). Les proves de rendiment estan mesurades, llevat de D1 (disponibilitat d'una hora sense aturades), que continua pendent ([document 15](15-criteris-rendiment-disponibilitat.md#6-registre-de-mesures)). La documentació de client i d'administrador són els documents 02, 04 i els de cada servei.
 
 ## 4. Recursos
 | Tipus | Recurs |
@@ -114,7 +115,7 @@ La probabilitat i l'impacte són valoracions qualitatives de l'equip (Baixa, Mit
 | T21 | Barreja de *backends* iptables i nftables a la mateixa màquina | Baixa | Mitjà | Mantenir iptables al router i no activar el *backend* nftables experimental de Docker ([estudi previ 11](11-estudi-previ-web-monitor-firewall.md), apartat 4) | Definit |
 | T22 | Una actualització de MySQL a la 8.4 desactiva `mysql_native_password` | Baixa | Mitjà | Fixar MySQL 8.0 i revisar els usuaris abans d'actualitzar ([estudi previ 09](09-estudi-previ.md), apartat 9.3) | Definit |
 | T23 | Conflictes de Git entre els dos integrants | Mitjana | Baix | Una branca de vida curta per cada tasca de ProofHub i Pull Request cap a `main` ([control de versions](14-control-versions.md)) | Aplicat (PR #3 a #11) |
-| T24 | El `vsftpd` d'Ubuntu 22.04 es tanca (codi 139) amb connexions seguides; Docker el reinicia (més de 250 reinicis en uns 3 dies) | Alta | Baix | `restart: unless-stopped` el recupera en pocs segons; `healthcheck` cada 30 s per tenir menys connexions; la causa no s'ha pogut arreglar per configuració | Documentat; vegeu doc [24](24-servidor-ftp.md) |
+| T24 | El `vsftpd` d'Ubuntu 22.04 es tanca (codi 139) amb connexions seguides; Docker el reinicia (més de 250 reinicis en uns 3 dies el 25/11/2026; 16 reinicis en 9 minuts el 09/12/2026) | Alta | Baix | `restart: unless-stopped` el recupera en pocs segons; `healthcheck` cada 30 s per tenir menys connexions, sense que la mesura del 09/12/2026 mostri una millora; la causa no s'ha pogut arreglar per configuració | Documentat; vegeu doc [24](24-servidor-ftp.md) |
 
 Els riscos T2, T6, T7, T9, T13, T14, T15 i T24 són limitacions conegudes que no tenen mitigació automàtica; es mencionen a la defensa. Els riscos s'han de revisar al final de cada sprint i s'ha d'afegir qualsevol incidència nova.
 
@@ -148,3 +149,4 @@ Les mesures dels riscos laborals són recomanacions generals; no hi ha evidènci
 | 1.5 | 25/11/2026 | Nou risc T24: tancaments de `vsftpd` (codi 139) |
 | 1.6 | 08/12/2026 | T20: la restauració de la BBDD ja està provada |
 | 1.7 | 08/12/2026 | DNS i FTP: responsables segons els documents 08 i 24 |
+| 1.8 | 09/12/2026 | Sprint 3: responsables assignats i estat de cada tasca; es treu la fila de la defensa; T24 amb la mesura del 09/12/2026 |
