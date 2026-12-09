@@ -24,8 +24,8 @@ Cada servei és un contenidor Docker; els dos clients (Linux i Windows) són mà
 | Sprint | Contingut | Estat |
 |---|---|---|
 | 1 | Imatge base, xarxes, router i firewall base, diagrama, estudis previs i documentació | Tancat |
-| 2 | Serveis: BBDD, web, SSH, DHCP, DNS, FTP, monitor i clients | Desplegats i clients configurats; queda pendent una mesura de disponibilitat (D1) |
-| 3 | Integració, proves, documentació final i defensa | Pendent |
+| 2 | Serveis: BBDD, web, SSH, DHCP, DNS, FTP, monitor i clients | Desplegats i clients configurats |
+| 3 | Integració, proves, documentació final i defensa | En curs: proves de rendiment mesurades (D1, la disponibilitat d'una hora sense aturades, no s'ha mesurat) i documentació de client i d'administrador feta |
 
 El `docker-compose.yml` desplega els vuit contenidors: el **router** (`R-N06`), la **web** (`W-N06`), el **FTP** (`F-N06`), el **SSH** (`S-N06`), la **base de dades** (`B-N06`), el **monitor** (`MON-N06`), el **DNS** (`DNS-N06`) i el **DHCP** (`DHCP-N06`). Els clients (Linux i Windows) són màquines virtuals d'Isard. El detall és al [pla del projecte](docs/16-pla-projecte.md) i els resultats de les proves, al [document 15](docs/15-criteris-rendiment-disponibilitat.md).
 
