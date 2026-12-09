@@ -6,7 +6,7 @@
 | **Mòdul** | 0379 · Projecte intermodular (ASIX) |
 | **Equip** | G06 (ASIXc2B) · identificador N06 |
 | **Autor** | Josep Pérez |
-| **Versió** | 2.7 · 09/12/2026 · Sprint 2 |
+| **Versió** | 2.8 · 09/12/2026 · Sprint 2 |
 
 ## Índex
 1. [Objectiu i abast](#1-objectiu-i-abast)
@@ -213,6 +213,7 @@ Captures de pantalla de les proves, fetes el 7 de desembre de 2026 a l'equip del
 | R2 | ![R2](img/proves-R2-cpu-reposo.png) | Mitjana de CPU de cada contenidor durant 300 s (de les 13:07:51 a les 13:12:51): 1,80 % o menys |
 | F9 | ![F9](img/evidencia-client-windows.png) | Client Windows (`PC-W-N06`, 192.168.50.60): nom, adreça i ping a la BBDD, 3 de 3 |
 | P3 | ![P3](img/proves-P3-rendiment-web.png) | `ab` amb 200 peticions i 10 en paral·lel contra la web: 0 fallides, sense respostes no 2xx i 32,3 ms de mitjana |
+| W1 i W2 | ![W1](img/proves-W1-navegador-portada.png) ![W2](img/proves-W2-navegador-cerca.png) | Web des del Firefox del client Linux: portada amb 2709 files i cerca de `Gracia` amb 207 files coincidents ([document 06](06-aplicacio-web.md), apartat 5.4) |
 | M6 | ![M6](img/proves-M6-estat-sondes.png) | Tauler d'Uptime Kuma en castellà, amb les cinc sondes. **No** és la sortida de `estat_sondes.py` que demana la prova, per això M6 es dona per verificat segons el [document 26](26-monitoritzacio.md) |
 
 La captura `img/proves-P1-rendiment-web.png` no es fa servir perquè mostra temps de 0,000 s, que no són una mesura vàlida; la mesura de P1 (latència) és la del 08/12/2026 de l'apartat 6.
@@ -233,3 +234,4 @@ La captura `img/proves-P1-rendiment-web.png` no es fa servir perquè mostra temp
 | 2.5 | 08/12/2026 | F9 verificada amb el client Windows; la prova ja no inclou el ping a `10.213.2.1` (l'adreça de l'equip dels serveis a la intranet, redundant amb `192.168.50.22`) i afegeix el port 3306 |
 | 2.6 | 08/12/2026 | D2 i el seu mètode es defineixen amb `kill -9`, que és com es va mesurar (amb `docker kill` el contenidor no es reinicia) |
 | 2.7 | 09/12/2026 | Mesura de P3 (web amb 10 usuaris en paral·lel) i mètode de P3 amb HTTPS i autenticació |
+| 2.8 | 09/12/2026 | Evidències de la web des del navegador del client Linux (W1 i W2) |
