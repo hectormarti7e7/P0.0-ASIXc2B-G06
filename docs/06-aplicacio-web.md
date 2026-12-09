@@ -6,7 +6,7 @@
 | **Mòdul** | 0379 · Projecte intermodular (ASIX) |
 | **Equip** | G06 (ASIXc2B) · identificador N06 |
 | **Autor** | Josep Pérez |
-| **Versió** | 1.2 · 22/11/2026 · Sprint 2 |
+| **Versió** | 1.3 · 09/12/2026 · Sprint 2 |
 
 ## Índex
 1. [Objectiu i abast](#1-objectiu-i-abast)
@@ -104,8 +104,17 @@ L'opció `-k` d'`curl` accepta el certificat autosignat. Les proves 3 i 4 es van
 | 4 | Credencials vàlides | `curl ... --user bchecker:bchecker121 https://192.168.50.22/` | 200 i dades | `200`, **2709** files i `207 files coincidents` en cercar `Gracia` |
 | 5 | `/health` obert | `curl -sk https://192.168.50.22/health` | `ok` | `ok` |
 
+### 5.4 Navegador gràfic, des del client Linux (09/12/2026)
+Prova feta amb Firefox al client Linux, accedint a `https://192.168.50.22/`. El navegador va avisar del certificat autosignat i es va acceptar manualment; després va demanar l'usuari i la contrasenya (`bchecker`).
+
+| # | Prova | Resultat obtingut | Captura |
+|---|---|---|---|
+| 1 | Portada | Llista la taula `equipaments_educacio` amb **2709** files | ![W1](img/proves-W1-navegador-portada.png) |
+| 2 | Cerca de `Gracia` a la taula | `207 files coincidents · pàgina 1 de 5`, a `/taula/equipaments_educacio?q=Gracia` | ![W2](img/proves-W2-navegador-cerca.png) |
+
+El resultat coincideix amb el de `curl` de l'apartat 5.3. No es va provar des del client Windows.
+
 ## 6. Pendent
-- Provar la web amb un navegador gràfic del client i guardar-ne la captura.
 - Provar-la des de la xarxa d'Internet real quan estigui autoritzat obrir els ports 80 i 443 de l'equip.
 
 ## 7. Historial de versions
@@ -114,3 +123,4 @@ L'opció `-k` d'`curl` accepta el certificat autosignat. Les proves 3 i 4 es van
 | 1.0 | 22/11/2026 | Primera versió: aplicació, regla DMZ → BBDD i proves |
 | 1.1 | 22/11/2026 | nginx al davant (HTTP→HTTPS), ports 80 i 443 al router i proves des del client |
 | 1.2 | 22/11/2026 | Autenticació HTTP Basic (401 sense credencials) i proves |
+| 1.3 | 09/12/2026 | Prova amb navegador gràfic del client Linux (portada i cerca) |
