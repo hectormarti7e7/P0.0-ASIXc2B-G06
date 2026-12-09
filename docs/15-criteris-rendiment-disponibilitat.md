@@ -6,7 +6,7 @@
 | **Mòdul** | 0379 · Projecte intermodular (ASIX) |
 | **Equip** | G06 (ASIXc2B) · identificador N06 |
 | **Autor** | Josep Pérez |
-| **Versió** | 2.8 · 09/12/2026 · Sprint 2 |
+| **Versió** | 2.9 · 09/12/2026 · Sprint 3 |
 
 ## Índex
 1. [Objectiu i abast](#1-objectiu-i-abast)
@@ -109,7 +109,7 @@ El mètode s'ha ampliat després de veure els pics; el registre de mesures (apar
 | Proves de càrrega amb `ab` (P3) | Fet (09/12/2026, apartat 6) |
 
 ## 6. Registre de mesures
-Es completa amb cada mesura feta. S'han mesurat D2, D3, D4, P1, P2, P3, P4, P5, R1 i R2; queda pendent D1.
+Es completa amb cada mesura feta. S'han mesurat D2, D3, D4, P1, P2, P3, P4, P5, R1 i R2; D1 no s'ha mesurat: es va decidir no fer l'hora d'espera que requereix.
 
 | Data | Criteri | Valor mesurat | Objectiu | Compleix | Observacions |
 |---|---|---|---|---|---|
@@ -235,3 +235,4 @@ La captura `img/proves-P1-rendiment-web.png` no es fa servir perquè mostra temp
 | 2.6 | 08/12/2026 | D2 i el seu mètode es defineixen amb `kill -9`, que és com es va mesurar (amb `docker kill` el contenidor no es reinicia) |
 | 2.7 | 09/12/2026 | Mesura de P3 (web amb 10 usuaris en paral·lel) i mètode de P3 amb HTTPS i autenticació |
 | 2.8 | 09/12/2026 | Evidències de la web des del navegador del client Linux (W1 i W2) |
+| 2.9 | 09/12/2026 | D1 es dona per no mesurat (no es fa l'hora d'espera) en lloc de pendent |
