@@ -22,7 +22,7 @@ Tots els documents són en Markdown i es versionen amb el codi. La numeració no
 | [14 · Control de versions](14-control-versions.md) | Git i GitHub: clau SSH, comandes, branques i pujada a producció | Josep Pérez | 1.1 |
 | [15 · Criteris de rendiment i disponibilitat, i pla de proves](15-criteris-rendiment-disponibilitat.md) | Objectius mesurables, com es mesuren i pla de proves amb el resultat de cada prova | Josep Pérez | 2.7 |
 | [16 · Pla del projecte i prevenció de riscos](16-pla-projecte.md) | Fases, tasques, recursos, calendari, riscos tècnics i riscos laborals | Josep Pérez | 1.7 |
-| [24 · Servidor FTP](24-servidor-ftp.md) | vsftpd: usuari `bchecker`, mode passiu, regles del router i proves | Hèctor Martí | 1.1 |
+| [24 · Servidor FTP](24-servidor-ftp.md) | vsftpd: usuari `bchecker`, mode passiu, regles del router i proves | Hèctor Martí | 1.2 |
 | [25 · Servidor DHCP](25-servidor-dhcp.md) | dnsmasq: rang 10.213.2.100-200, opcions, limitacions i proves | Hèctor Martí | 1.0 |
 | [26 · Monitorització](26-monitoritzacio.md) | Uptime Kuma: sondes, disponibilitat i prova de contingència amb `B-N06` | Hèctor Martí | 1.0 |
 
