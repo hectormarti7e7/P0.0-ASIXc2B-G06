@@ -6,7 +6,7 @@
 | **Mòdul** | 0379 · Projecte intermodular (ASIX) |
 | **Equip** | G06 (ASIXc2B) · identificador N06 |
 | **Autors** | Hèctor Martí |
-| **Versió** | 1.1 · 25/11/2026 · Sprint 2 |
+| **Versió** | 1.2 · 09/12/2026 · Sprint 2 |
 
 ## Índex
 1. [Objectiu i abast](#1-objectiu-i-abast)
@@ -82,7 +82,7 @@ Es va provar d'arreglar-ho en un contenidor apart, amb fins a 60 connexions segu
 
 També es va comprovar que no és només el patró de connectar i tancar sense dir res: unes connexions que llegien la salutació i enviaven `QUIT` (fins a 200, una cada 0,5 s) el van tancar a la 29. Per tant, la causa sembla un error del programa en aquest entorn, i no una opció de configuració; no s'ha investigat més.
 
-**Mitigació.** El `healthcheck` del contenidor feia una connexió cada 5 s i ara en fa una cada 30 s (`docker-compose.yml`), de manera que n'hi ha menys. La sonda del monitor ([document 26](26-monitoritzacio.md)) continua fent una connexió cada 20 s. S'espera que els tancaments siguin menys freqüents; no s'ha mesurat encara. Si en una versió futura es vol eliminar el problema, l'alternativa és substituir `vsftpd` per un altre servidor FTP, com `proftpd`.
+**Mitigació.** El `healthcheck` del contenidor feia una connexió cada 5 s i ara en fa una cada 30 s (`docker-compose.yml`), de manera que n'hi ha menys. La sonda del monitor ([document 26](26-monitoritzacio.md)) continua fent una connexió cada 20 s. S'esperava que els tancaments fossin menys freqüents, però la mesura del 09/12/2026 no ho confirma: amb l'equip en repòs, el comptador de reinicis va passar de 5 a 21 entre les 09:29 i les 09:38 (16 reinicis en 9 minuts, aproximadament un cada 34 segons), mirant-lo cada minut. No s'ha determinat la causa; no s'ha provat si ho provoquen la sonda del monitor o el `healthcheck`, ni s'ha aïllat sense elles. Si en una versió futura es vol eliminar el problema, l'alternativa és substituir `vsftpd` per un altre servidor FTP, com `proftpd`.
 
 ## 5. Comprovacions
 Es fan des del client Linux (`PC-L-N06`) contra l'equip dels serveis (`192.168.50.22`), el 22/11/2026. S'usa `curl` amb `--user bchecker:bchecker121`.
@@ -113,3 +113,4 @@ Les proves 1 a 3 utilitzen el mode passiu pels ports 30000-30009: si el rang no 
 |---|---|---|
 | 1.0 | 22/11/2026 | Primera versió: vsftpd, mode passiu, regles del router i proves |
 | 1.1 | 25/11/2026 | Limitació documentada: `vsftpd` es tanca (codi 139) amb connexions seguides; `healthcheck` cada 30 s |
+| 1.2 | 09/12/2026 | Mesura de la freqüència de reinicis (16 en 9 minuts) en lloc de «no s'ha mesurat encara» |
